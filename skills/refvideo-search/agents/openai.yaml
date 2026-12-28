@@ -1,0 +1,4 @@
+interface:
+  display_name: "RefVideo Search"
+  short_description: "Find motion references and compare preview frames"
+  default_prompt: "Use $refvideo-search to find three card animations for my app. Show me the preview frames and compare how the cards enter."
