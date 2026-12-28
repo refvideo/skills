@@ -1,14 +1,13 @@
-# 登录后在原对话继续
+# 在浏览器登录，回到原任务
 
-只在使用 RefVideo 在线库时需要登录。已登录的 MCP 可直接用 `search_refs` 和 `get_ref`。市场单装任一 Skill 都可用下列命令，无需另装 MCP。命令从当前 Skill 目录运行，需 Node.js 18.7+。按用户语言回答，英文命令可省略 `--lang zh`。
+本地视频无需账号。在线检索与取卡可复用已认证的 MCP，也能用当前 Skill 自带的客户端。以下命令在安装好的 Skill 目录运行，要求 Node.js 18.7+。
 
-## 第一次连接
+## 连接
 
-1. 如果不确定是否已连接，运行 `node scripts/refvideo.mjs status`。已连接就继续原任务。未登录或在线命令返回 `error: "login_required"` 时，先用一句话说明登录后能为当前任务做什么。例如「登录后，我可以给你找几条浅色卡片动效，逐帧比较它们怎么入场。」已指定参考时就说明会打开哪条片、分析什么。
-2. 直接运行 `node scripts/refvideo.mjs connect --lang zh`。若返回已连接，直接继续。否则用返回的完整 `url` 生成可点击的「登录 RefVideo 并连接此设备」链接，保留 `#rv-connect=` 后的完整片段，同时显示返回的设备码 `code`。例如「在官网登录，请核对设备码，只有与这里显示的一致才确认连接。回到这里说『继续』。」链接和码只能取自本次真实输出，仅发在当前私密对话中。由用户在 refvideo.com 完成登录与授权，无需提供密码、验证码或密钥。
-3. 保留原需求、筛选条件和已选 slug，等用户回来。收到「继续」后，在原环境运行 `node scripts/refvideo.mjs status`。确认 `connected: true` 就从中断处继续，包括 `isPro: false` 的 Free 账号。用户不愿登录时停止在线步骤。官网仍可访客浏览，已有本地素材可继续离线处理。
-
-链接有效期 10 分钟，未确认时可再次运行 `connect` 获取当前链接。已失效或已用过时运行 `node scripts/refvideo.mjs connect --new --lang zh`。网络或脚本出错时说明具体阻断，不能编造链接、设备码或参考片。连接由同一本机用户下的两个包共享，最多 30 天，可在官网 Skill 指南里断开。无需修改宿主 MCP 配置，也不要读取会话文件。
+1. 不确定连接状态时运行 `node scripts/refvideo.mjs status`。用户需要在线参考而尚未连接时，按任务说明登录用途，例如「登录后，我就能给你看这条参考的开场和节奏。」用户不想登录则停止在线操作。
+2. 运行 `node scripts/refvideo.mjs connect --lang zh`。英文省略语言参数。已有连接就继续。否则只提醒用户在本机浏览器完成登录，核对连接页与 refvideo.com 显示一致后亲自确认，回来回复「继续」。用户可以免费连接。
+3. 若 `opened: false` 或浏览器没有打开，请用户自行在当前设备的浏览器打开 `~/.refvideo/skill-connect.html`。远程环境无法私下访问该文件时，请改在有浏览器的本机运行 Skill。不要读取、托管、转发、截图或上传连接页、会话文件和私密链接，也不要索要验证码。连接页有效期 10 分钟，过期可运行 `node scripts/refvideo.mjs connect --new --lang zh`。
+4. 用户回来后重新检查 `status`。仅在 `connected: true` 时续接原任务，包括 `isPro: false` 的免费账号。两个 Skill 共享本机用户的连接，最多 30 天，可在官网使用指南断开。连接仅供本地客户端使用，独立 MCP 设置不变。
 
 ## 首次检索与续接
 

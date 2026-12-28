@@ -2,7 +2,8 @@
 // Shared, dependency-free market client. Keep the two standalone packages in sync.
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { constants, existsSync, realpathSync } from 'node:fs';
 import { lstat, mkdir, open, rename } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -10,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 const site = 'https://refvideo.com';
 const folder = join(homedir(), '.refvideo');
 const stateFile = join(folder, 'skill-session.json');
+const pageFile = join(folder, 'skill-connect.html');
 const validToken = /^rv_skill_[a-zA-Z0-9_-]{43}$/;
 const validKey = /^rv_live_[a-zA-Z0-9_-]{12,256}$/;
 const validApproval = /^\d{10}\.[0-9a-f]{64}\.[0-9a-f]{64}$/;
@@ -37,14 +39,16 @@ async function readSession() {
   }
 }
 
-async function storeSession(data) {
+const storeSession = data => storePrivate(stateFile,JSON.stringify(data));
+
+async function storePrivate(destination, contents) {
   await mkdir(folder, { mode: 0o700, recursive: true });
   const dir = await lstat(folder);
   if (!dir.isDirectory() || !privatePath(dir)) throw Error();
   const tmp = join(folder, randomUUID() + '.tmp');
   const handle = await open(tmp, 'wx', 0o600);
-  try { await handle.writeFile(JSON.stringify(data)); } finally { await handle.close(); }
-  await rename(tmp, stateFile);
+  try { await handle.writeFile(contents); } finally { await handle.close(); }
+  await rename(tmp, destination);
 }
 
 export async function skillToken() {
@@ -74,7 +78,10 @@ async function check(session, key = session?.token || process.env.REFVIDEO_API_K
   const status = await res.json();
   if (!status.ok || status.connected !== true || typeof status.isPro !== 'boolean') throw Error('network');
   // Discard a consumed approval so disconnecting immediately can be followed by a fresh login.
-  if (session.approval) await storeSession({ token: session.token, approval: null });
+  if (session.approval) {
+    await storePrivate(pageFile, '<!doctype html><meta charset="utf-8"><title>RefVideo</title><p>RefVideo · Connected / 已连接</p>');
+    await storeSession({ token: session.token, approval: null });
+  }
   return { connected: true, isPro: status.isPro, via: 'device' };
 }
 
@@ -91,6 +98,57 @@ async function start() {
   return pending;
 }
 
+// A file URL lets the OS launch a browser without a signed approval in argv,
+// stdout or chat. The local confirmation page never contains the API bearer.
+async function prepareBrowser(approval, zh, manual) {
+  const [expiry, hash] = approval.split('.');
+  const code = (hash.slice(0,4) + '-' + hash.slice(4,8)).toUpperCase();
+  const href = urlFor(zh ? 'zh' : 'en') + '#rv-connect=' + approval;
+  const text = zh ? [
+    '连接这台设备', '在下一页核对这组设备码。只有你本人刚刚发起了连接，且两边显示一致时，才确认授权。',
+    '前往 refvideo.com 登录', '确认后回到原对话说「继续」。请勿分享此页面或链接。', '有效至',
+  ] : [
+    'Connect this device', 'Compare this code with the one on the next page. Approve only if you started this request and the codes match.',
+    'Continue to refvideo.com', 'Then reply “Continue” in your chat. Keep this page and link private.', 'Valid until',
+  ];
+  const until = new Date(Number(expiry)*1000).toTimeString().slice(0,8);
+  // All dynamic strings come from fixed copy, constrained syntax or a local time.
+  const html = `<!doctype html>
+<html lang="${zh?'zh-CN':'en'}"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RefVideo · ${text[0]}</title>
+<style>
+*{box-sizing:border-box}body{display:grid;min-height:100vh;min-height:100dvh;place-items:center;margin:0;background:#f6f6f4;color:#151515;font:16px/1.6 system-ui,sans-serif}
+main{width:min(440px,92vw);padding:clamp(20px,6vw,36px);border:1px solid #e2e2df;border-radius:20px;background:white}
+b{letter-spacing:-.04em;font-size:19px}h1{margin:26px 0 0;font-size:26px;letter-spacing:-.035em}p,small{color:#5d5d5d}
+section{background:#f5f5f3;text-align:center;padding:14px;border-radius:12px}code{display:block;font:600 clamp(21px,7vw,32px) monospace;letter-spacing:.07em}
+a{display:block;margin:20px 0 14px;background:#131313;color:white;padding:13px;text-align:center;font-weight:600;text-decoration:none;border-radius:30px}
+</style>
+<main><b>RefVideo <i>Skill</i></b><h1>${text[0]}</h1><p>${text[1]}</p>
+<section><code>${code}</code><small>${text[4]} ${until}</small></section>
+<a href="${href.replace('&','&amp;')}" target="_blank" rel="noopener noreferrer">${text[2]} ↗</a>
+<small>${text[3]}</small></main></html>`;
+  await storePrivate(pageFile, html);
+  if (manual || process.env.SSH_CONNECTION || process.env.SSH_TTY) return false;
+  // No shell, user-supplied command, API keys or inherited debug hooks.
+  const env = {};
+  for (const key of ['HOME','USER','LOGNAME','DISPLAY','WAYLAND_DISPLAY','XAUTHORITY','XDG_RUNTIME_DIR',
+    'XDG_CURRENT_DESKTOP','DBUS_SESSION_BUS_ADDRESS','LANG','TMPDIR','SystemRoot','USERPROFILE','LOCALAPPDATA','TEMP']) {
+    if (process.env[key]) env[key] = process.env[key];
+  }
+  let app, args;
+  if (process.platform === 'darwin') {
+    app='/usr/bin/open'; args=[pageFile];
+  } else if (process.platform === 'linux' && (env.DISPLAY || env.WAYLAND_DISPLAY)) {
+    app='/usr/bin/xdg-open'; args=[pageFile]; env.PATH='/usr/local/bin:/usr/bin:/bin';
+  } else if (process.platform === 'win32' && env.SystemRoot) {
+    app=join(env.SystemRoot,'System32','rundll32.exe'); args=['url.dll,FileProtocolHandler',pathToFileURL(pageFile).href];
+  } else return false;
+  return spawnSync(app,args,{env,stdio:'ignore',timeout:6000,shell:false}).status === 0;
+}
+
 async function run([action = 'welcome', ...args]) {
   if (action === 'search' || action === 'get') {
     const { catalog } = await import('./catalog.mjs');
@@ -98,11 +156,12 @@ async function run([action = 'welcome', ...args]) {
     return catalog([action, ...args], token);
   }
   const force = action === 'connect' && args.includes('--new');
-  if (force) args = args.filter(a => a !== '--new');
+  const manual = action === 'connect' && args.includes('--no-open');
+  if (force || manual) args = args.filter(a => a !== '--new' && a !== '--no-open');
   const zh = args[0] === '--lang' && args[1] === 'zh';
   if (!['welcome','connect','status'].includes(action) ||
       (args.length && !(args.length === 2 && args[0] === '--lang' && ['zh','en'].includes(args[1])))) {
-    output({ok:false, usage:'refvideo.mjs welcome|connect|status [--lang zh|en], search|get --out <new-folder> ...'});
+    output({ok:false, usage:'refvideo.mjs welcome|connect|status [--lang zh|en] (connect: --new, --no-open), search|get --out <new-folder> ...'});
     return 2;
   }
   if (action === 'welcome') {
@@ -124,12 +183,12 @@ async function run([action = 'welcome', ...args]) {
     return 0;
   }
   if (!pending || force) session = await start();
-  const [expires, hash] = session.approval.split('.');
-  const code = (hash.slice(0,4) + '-' + hash.slice(4,8)).toUpperCase();
-  output({ ok:true, connected:false, code, expiresAt:Number(expires),
-    url:urlFor(zh ? 'zh' : 'en') + '#rv-connect=' + session.approval,
-    next:zh ? '在官网登录，核对设备码并确认连接。回到这里回复「继续」。'
-      : 'Sign in on RefVideo, match the device code and approve. Reply “continue” here.' });
+  const opened = await prepareBrowser(session.approval,zh,manual);
+  output({ok:true, connected:false, pending:true, opened,
+    expiresAt:Number(session.approval.slice(0,10)),
+    next:opened ? (zh ? '请在浏览器确认连接，然后回到这里说「继续」。' : 'Approve in your browser, then reply “Continue” here.')
+      : (zh ? '请在这台设备的浏览器里自行打开 ~/.refvideo/skill-connect.html，确认后回复「继续」。'
+        : 'Open ~/.refvideo/skill-connect.html yourself in a browser on this device. After approval, reply “Continue”.') });
   return 0;
 }
 

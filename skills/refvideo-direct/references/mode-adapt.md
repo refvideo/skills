@@ -13,7 +13,7 @@
 
 ### 具体做法
 1. **拉取参考**：已有本地素材就直接使用，无需登录。在线素材先按 [官网登录与续接](connect.md) 确认连接，再按 [取片步骤](../SKILL.md#取到可播放的参考片) 验证，缺少权限或没有可解码视频时不要当作已取到。
-   - 已认证 MCP：调用 `get_ref(slug)` 记下 `archetype` 并下载主参考 `/tmp/ref_<slug>.mp4`；再用 `search_refs(archetype="<archetype>", exclude_slugs=["<slug>"], limit=2)` 肉眼确认 `1×3` 预览条同流派后，下载 2 条辅参考 `/tmp/ref_<aux1>.mp4`、`/tmp/ref_<aux2>.mp4`。
+   - 已认证 MCP：调用 `get_ref(slug)` 记下 `archetype`，用已连接的本地取片脚本下载主参考 `/tmp/ref_<slug>.mp4`；再用 `search_refs(archetype="<archetype>", exclude_slugs=["<slug>"], limit=2)` 肉眼确认 `1×3` 预览条同流派后，下载 2 条辅参考 `/tmp/ref_<aux1>.mp4`、`/tmp/ref_<aux2>.mp4`。
    - 单独安装时，登录后用 [包内检索](connect.md) 的 `--archetype` 找同类辅参考，排除原片。
    - **单参考兜底**：拿不到辅参考时，退化为单参考模式（直接用 `qa-visual.mjs --mode adapt --ref /tmp/ref_<slug>.mp4 --render out/final.mp4`，区间自动按主参考 `±25%` 放宽），并提醒用户单参考下风格稳定性会略低。
 2. **高帧运动 + 交集视觉测量（零 Python）**：
