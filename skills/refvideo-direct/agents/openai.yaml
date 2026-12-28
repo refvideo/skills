@@ -1,4 +1,4 @@
 interface:
   display_name: "RefVideo Direct"
   short_description: "Make an original product video from a reference"
-  default_prompt: "Use $refvideo-direct to make a short launch video for my product. Help me choose a reference before rendering."
+  default_prompt: "Use $refvideo-direct to continue with my brief or chosen reference, or ask what video I want to make if I haven’t said yet."
