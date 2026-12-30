@@ -28,6 +28,14 @@ Once you see a direction you like, continue in the same conversation.
 
 Already have a reference? Attach a local video and ask “Where does the first cut land? Show me how the transition lines up with the music.” Local analysis works offline without an account.
 
+## Search by purpose
+
+Choose a [product promo](https://refvideo.com/?use=promo), [explainer](https://refvideo.com/?use=explainer), [data story](https://refvideo.com/?use=data), [brand film](https://refvideo.com/?use=brand) or [event teaser](https://refvideo.com/?use=event). Combine the purpose with a visual style or the assets you already have.
+
+> Find three data stories with animated charts. Show me the clearest transition in each and tell me where to start watching.
+
+Editor’s picks include the time of a key shot. If a clip is an excerpt or the notes cover only the opening, Director flags the available range.
+
 ## What it uses
 
 - Online search opens RefVideo sign-in in your browser. The same conversation resumes after approval. New accounts and eligible Free accounts receive seven days of Pro once, with no card or automatic charges. Free references remain available to signed-in Free users.
@@ -45,6 +53,8 @@ Already have a reference? Attach a local video and ask “Where does the first c
 选好方向后，在同一条对话里继续。
 
 > 就用第二条的节奏，拿我的两张截图做一支 12 秒发布片，切点跟着音乐走。
+
+可以按[产品宣传](https://refvideo.com/zh?use=promo)、[知识讲解](https://refvideo.com/zh?use=explainer)、[数据解读](https://refvideo.com/zh?use=data)、[品牌形象](https://refvideo.com/zh?use=brand)或[活动预告](https://refvideo.com/zh?use=event)找片，再按风格和现有素材筛选。编辑精选带有亮点时间，节选和只拆解了开头的作品也会标明范围。
 
 已有参考视频时直接发文件或 RefVideo 链接。只分析本地视频无需登录。首次在线使用在浏览器授权，原任务会接着进行。新账号和符合条件的免费账号自动获赠一次 7 天 Pro，无需绑卡，到期不扣费。
 

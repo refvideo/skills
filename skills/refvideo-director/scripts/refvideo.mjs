@@ -380,7 +380,7 @@ function openBrowser(target) {
 }
 
 async function run([action = 'welcome', ...args]) {
-  if (action === 'search' || action === 'get') {
+  if (action === 'search' || action === 'get' || action === 'use-cases') {
     const { catalog } = await import('./catalog.mjs');
     const token = await skillToken();
     return catalog([action, ...args], token);
@@ -394,7 +394,7 @@ async function run([action = 'welcome', ...args]) {
   const zh = args[0] === '--lang' && args[1] === 'zh';
   if (!['welcome','connect','status'].includes(action) || (device && manual) || !Number.isInteger(wait) || wait < 1 || wait > 600 ||
       (args.length && !(args.length === 2 && args[0] === '--lang' && ['zh','en'].includes(args[1])))) {
-    output({ok:false, usage:'refvideo.mjs welcome|connect|status [--lang zh|en] (connect: --new, --wait <1..600 seconds>, --device | --no-open), search|get --out <new-folder> ...'});
+    output({ok:false, usage:'refvideo.mjs welcome|connect|status|use-cases [--lang zh|en] (connect: --new, --wait <1..600 seconds>, --device | --no-open), search|get --out <new-folder> ...'});
     return 2;
   }
   if (action === 'welcome') {

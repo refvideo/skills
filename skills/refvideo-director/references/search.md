@@ -1,10 +1,22 @@
-# 按素材找参考
+# 按用途和素材找参考
 
 [包内命令与样例](connect.md)支持 search 与 get。已连接的原生 MCP 可用 search_refs 与 get_ref。使用已有登录，留在同一个 Skill 继续当前任务。
 
-## 1. 选检索条件
+## 1. 从需求识别用途
 
-登录后的 Free 账号可用免费参考。只看免费片时传入 `access="free"`。未知条件省略。包内检索可用的筛选参数是 `--query`、`--assets`、`--aspect`、`--access`、`--limit`（1 到 6）和 `--archetype`。下面的 `sort`、`diversify`、`exclude_slugs` 仅用于支持它们的 MCP 工具。通过包内命令翻找时用已有 slug 本地去重，必要时换短词或流派。
+用户说「给网站做宣传片」时优先用 `promo`，讲原理用 `explainer`，讲指标或数据变化用 `data`，介绍品牌形象用 `brand`，活动预告用 `event`。直接从已有需求判断，不另问分类。只找某个转场或视觉手法时省略用途。已选参考就沿用原片。
+
+包内搜索用 `--use-case`，MCP 用 `use_case`。不确定用途时，登录后运行 `node scripts/refvideo.mjs use-cases --lang zh`，或查 MCP 工具列表。用名称和别名理解需求，检索时传对应 ID。若尚未开放，可按具体画面短词探索，说明是相近参考。
+
+| 需求 | 筛选示例 |
+|---|---|
+| 用现有截图做网站发布片 | `node scripts/refvideo.mjs search --use-case promo --assets ui_screenshots --lang zh --out "<preview-dir>"` |
+| 纯代码解释一个算法 | `search_refs(use_case="explainer", assets="pure_code", limit=4)` |
+| 找苹果式的免费 UI 发布片 | `search_refs(use_case="promo", archetype="apple-minimal-white-ui", assets="ui_screenshots", access="free")` |
+
+先看该用途的推荐顺序。明确的风格或资产限制一起传入，关键词只补充细节。无结果先缩短关键词，保留用户要求的免费、画幅和制作条件。
+
+登录后的 Free 账号可用免费参考。只看免费片时传入 `access="free"`。未知条件省略。包内检索支持 `--use-case`、`--query`、`--assets`、`--aspect`、`--access`、`--limit`（1 到 6）和 `--archetype`。下文的 `sort`、`diversify`、`exclude_slugs` 仅用于支持它们的 MCP 工具。包内翻页可用已有 slug 本地去重，必要时换短词或流派。
 
 ## 2. 先看现有素材 `assets`，再选流派 `archetype` 或写短词 `query`
 
@@ -15,8 +27,8 @@
 - `assets="3d_or_footage"` 或省略：有 3D 模型、实拍素材或走视频生成
 
 ### 用户想探索风格或已有任务但没定画风时
-- 默认 `diversify=true` 会自动跨不同流派去重返回 3–4 条差异化标杆；可用已知 `assets` 和 1–2 个场景词检索（如 `query="发布片", assets="ui_screenshots", limit=4`），肉眼扫 1×3 三帧图后给用户挑出 **2–3 个对比鲜明的视觉方向** 拍板，再锁单一流派深挖。
-- 若已锁定某个流派想看更多同款，直接传 `archetype` 参数（会按该流派 Top 标杆优先返回）：
+- 不限定用途和流派时默认跨风格。用途内想比较不同方向可用 MCP 的 `diversify=true`，或在包内多取几条看预览，挑出 **2–3 个对比鲜明的视觉方向**。
+- 已锁定某个流派想看更多同款时，叠加 `archetype` 参数。
   - **UI 与产品发布**：`apple-minimal-white-ui`（极简白底 UI）、`dark-linear-dev-ui`（暗黑精密界面）、`colorblock-bento-ui-launch`（高能 Bento 色块）、`liquid-glass-aurora-ui`（液态玻璃光晕）、`micro-ui-morph-loop`（灵动岛与微组件）
   - **排版与编辑部**：`warm-editorial-serif-narrative`（暖纸衬线）、`swiss-grid-minimal-type`（瑞士极简网格）、`bauhaus-geometric-colorblock`（包豪斯几何色块）、`bold-kinetic-poster-manifesto`（高燃大字宣言）
   - **拼贴、复古与卡点**：`riso-paper-collage-zine`（Riso 纸感拼贴）、`retro-crt-pixel-y2k`（复古 CRT 像素）、`matchcut-beatsync-montage`（轴心匹配卡点）
@@ -42,7 +54,7 @@ RefVideo 检索偏向具体风格、材质、动效或场景词；把整段需�
 - **3D / 图解拆解**：`3D 拆解`、`isometric`、`CAD`、`hardware`
 - **卡点 / 转场 / 拼接**：`卡点`、`collage`、`match cut`、`laser scan`
 - **极简白底 / 轻盈质感**：`白底 极简`、`clean white`、`editorial`
-- **用户想逛热门或看几种方向**：把 `query` 留空，有素材限制时传入 `assets`，可设 `sort="popular"` 或 `sort="most_saved"`（默认 `diversify=true` 会跨流派拉出差异化方向）
+- **用户想逛热门或看几种方向**：把 `query` 留空，有素材限制时传入 `assets`，可设 `sort="popular"` 或 `sort="most_saved"`。
 
 ## 3. 合理使用参数与拆分检索
 
@@ -56,5 +68,7 @@ RefVideo 检索偏向具体风格、材质、动效或场景词；把整段需�
 
 - `search_refs` 通常会附 1×3 三帧图（开场 / 中段 / 后段），**必须直接看图判断色调、排版气质、画面密度与转场风格**，严禁只扫文字标题盲选。
 - 只有封面或预览失败时，改看有预览的候选或先取全览图。无匹配结果时说明哪个筛选条件可以调整。
+- 需要整片结构时优先打开 `footage=matched` 且开头结尾完整的候选。`excerpt` 是节选，`unknown` 还没核实片源时长，仅用于可见段落。`poster` 只能看构图和配色。
+- 精选片带 `highlight` 时，可提醒用户从 `start` 秒留意 `hint` 所述的亮点。0 表示开头。提示用于定位和复看，仍保留原链接和整段素材。
 - 向用户推荐或自己锁定参考时，附上对应的 `https://refvideo.com/...` 页面链接，并简要说明看中了画面的哪一点。
 - 用户选定参考或要求打开参考卡时，用 `get_ref` 或包内 `get` 打开选中项并核对全览图。只看参考就停在这里。用户要继续拆解或制作时，复用同一张卡片和原 slug，按[取片步骤](../SKILL.md#取到可播放的参考片)继续。

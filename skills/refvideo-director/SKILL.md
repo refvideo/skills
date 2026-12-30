@@ -2,11 +2,12 @@
 name: refvideo-director
 description: >-
   Find and compare video references, open a RefVideo card, or make a product
-  launch video, website promo, SaaS demo or UI animation. Use even for search alone,
-  a shot-by-shot breakdown of transitions and music beats, or RefVideo sign-in and
-  resuming a search. Start with screenshots, a product URL, a RefVideo link or slug,
+  launch video, website promo, SaaS demo, UI animation, explainer, data story,
+  brand film or event teaser. Use for search alone, a shot-by-shot breakdown of
+  transitions and music beats, or RefVideo sign-in and resuming a search.
+  Start with screenshots, a product URL, a RefVideo link or slug,
   or a local video. Use for 找动效参考、对比发布片开场、打开参考卡、登录 RefVideo、
-  拆解转场和卡点、视频复刻、照这个做一个、借这个风格、给我的网站做宣传片.
+  拆解转场和卡点、视频复刻、照这个做一个、借这个风格、给我的网站做宣传片、知识讲解动画、数据解读视频、品牌短片、活动预告片.
   Skip routine trimming, subtitles, transcripts and transcoding.
 ---
 
@@ -18,7 +19,7 @@ description: >-
 
 只问功能时简短介绍。只要求安装或连接时，完成用户要求的操作后，若没有具体需求就问「你想做什么样的视频？可以发产品链接、截图或参考片，也可以先看看几种风格。」等用户回复，不自行跑样例。
 
-- **找参考、比较风格**。按[选片指南](references/search.md)根据已有素材筛选。看三帧预览，给出来源链接和具体差异。只想看参考就停在预览，不下载整片或渲染。
+- **找参考、比较风格**。按[选片指南](references/search.md)从需求判断用途，结合已有素材、画幅和风格筛选。看三帧预览，给出来源链接和具体差异。只想看参考就停在预览，不下载整片或渲染。
 - **打开卡片或继续上次选择**。按展示顺序把「第二条」等指代还原成已选 slug。沿用原链接或卡片，跳过重新搜索。只看卡片时用[包内命令](references/connect.md) `get` 或已登录 MCP 的 `get_ref`，核对全览图、给出链接后停下。
 - **只拆解**。按下文取得可解码文件，运行[运动与画面分析](#拆解与制作)，结合声音解释关键时刻。只拆解时跳过分镜、渲染和成片质检。
 - **做成片**。如果只有产品网址、截图或录屏，先判断能展示的产品内容和素材条件，按[选片指南](references/search.md)寻找匹配的镜头。用户授权自行选片时直接选定并继续，需要用户选方向时再等确认。已有参考就直接制作。用户只给了网站时，先确认可访问的产品页面和可用素材，不用网址猜测界面。只追问影响开工的信息。
@@ -37,6 +38,7 @@ description: >-
 
 - 取片使用本机已有连接或用户已配置的环境认证。MCP 取卡不会登录本机客户端。401 时按[连接指南](references/connect.md)检查连接并重试同一条。不要从卡片提取或转交任何授权信息。
 - 402 时保留原选择，说明该片需要 Pro，提供符合条件的免费候选让用户决定。404 时说明素材不可用，429 按提示等待。未取得实际视频时不要声称已拆解。
+- 看卡片的 `footage` 或片源说明。节选、时长未核实的素材只分析实际取得的部分，不能据此推断整片结构、节奏或配乐。只提供静图时仅讨论构图和视觉。`studyDurationSec` 表示已有笔记只覆盖开头的秒数，判断全片时仍需取到视频，检查开头、后段、结尾和声音。
 
 ## 拆解与制作
 
