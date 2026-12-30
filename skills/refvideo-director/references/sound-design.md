@@ -34,7 +34,7 @@
 已选好音乐时，可用同一个音频脚本测量候选曲。以下示例为 14 秒成片，产品在 3.7 秒亮相。
 
 ```bash
-node <skill_dir>/scripts/qa-audio.mjs --music music.wav --hit 3.7 --duration 14 --out /tmp/music
+node "$SKILL/scripts/qa-audio.mjs" --music music.wav --hit 3.7 --duration 14 --out "$RUN/music"
 ```
 
 查看 `music_profile.json` 的 `candidates`。每个 `start_s` 是音乐文件的截取起点，假设配乐从画面第 0 秒进入。候选只来自能覆盖全片的实测拍点。列表为空时可另选音乐或按乐句手动选段。省略 `--hit` 和 `--duration` 可仅做分析。

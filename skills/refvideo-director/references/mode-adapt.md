@@ -13,17 +13,17 @@
 
 ### 具体做法
 1. **拉取参考**：已有本地素材就直接使用，无需登录。在线素材先按 [官网登录与续接](connect.md) 确认连接，再按 [取片步骤](../SKILL.md#取到可播放的参考片) 验证，缺少权限或没有可解码视频时不要当作已取到。
-   - 已认证 MCP：调用 `get_ref(slug)` 记下 `archetype`，用已连接的本地取片脚本下载主参考 `/tmp/ref_<slug>.mp4`；再用 `search_refs(archetype="<archetype>", exclude_slugs=["<slug>"], limit=2)` 肉眼确认 `1×3` 预览条同流派后，下载 2 条辅参考 `/tmp/ref_<aux1>.mp4`、`/tmp/ref_<aux2>.mp4`。
+   - 已认证 MCP：调用 `get_ref(slug)` 记下 `archetype`，用已连接的本地取片脚本下载主参考 `"$REF"`；再用 `search_refs(archetype="<archetype>", exclude_slugs=["<slug>"], limit=2)` 肉眼确认 `1×3` 预览条同流派后，下载 2 条辅参考 `"$AUX1"`、`"$AUX2"`。
    - 单独安装时，登录后用 [包内检索](connect.md) 的 `--archetype` 找同类辅参考，排除原片。
-   - **单参考兜底**：拿不到辅参考时，退化为单参考模式（直接用 `qa-visual.mjs --mode adapt --ref /tmp/ref_<slug>.mp4 --render out/final.mp4`，区间自动按主参考 `±25%` 放宽），并提醒用户单参考下风格稳定性会略低。
-2. **高帧运动 + 交集视觉测量（零 Python）**：
+   - **单参考兜底**：拿不到辅参考时，退化为单参考模式（直接用 `qa-visual.mjs --mode adapt --ref "$REF" --render "$RENDER"`，区间自动按主参考 `±25%` 放宽），并提醒用户单参考下风格稳定性会略低。
+2. **高帧运动与视觉测量（零 Python）**。仅在两条辅助参考均可读时运行交集命令，AUX1 与 AUX2 指向辅助参考的绝对路径。否则将第二条命令换成 `node "$SKILL/scripts/qa-visual.mjs" --extract "$REF" --out "$RUN/ref_vis"`：
    ```bash
-   node <skill_dir>/scripts/inspect-motion.mjs /tmp/ref_<slug>.mp4 --out /tmp/ref_inspect
-   node <skill_dir>/scripts/qa-visual.mjs \
-     --intersect /tmp/ref_<slug>.mp4,/tmp/ref_<aux1>.mp4,/tmp/ref_<aux2>.mp4 \
-     --out /tmp/ref_bounds
+   node "$SKILL/scripts/inspect-motion.mjs" "$REF" --out "$RUN/ref_inspect"
+   node "$SKILL/scripts/qa-visual.mjs" \
+     --intersect "$REF,$AUX1,$AUX2" \
+     --out "$RUN/ref_bounds"
    ```
-   完整查看主参考 `10fps` 拼图、辅参考帧和 `/tmp/ref_bounds/multi_ref_v3_1_bounds.json`。
+   查看主参考 `10fps` 拼图。单片时查看 `"$RUN/ref_vis"`，三片时核对辅参考帧，并保存 `BOUNDS="$RUN/ref_bounds/multi_ref_v3_1_bounds.json"` 的绝对路径供各轮复检。
    同时查看 `audio_profile.json` 与 `rhythm_overview.png`，按 [sound-design.md](sound-design.md) 把快慢、留白与高潮关系迁移到新故事。
 3. **整理两份简短计划文件（写入 `plan/`）**：
    - **`plan/style_intersection.json`（要继承的共性）**：
@@ -63,19 +63,19 @@
 
 ## 第 4 步：四项检查 + V1 → V2 实质返工
 
-渲染 `out/final.mp4` 后运行以下三项检查及共用声音检查（注意：`adapt` 模式**不要**把成片与主参考同时间点拼接对照，否则审片时会不自觉把原创结构拉回套壳）：
+渲染 `"$RENDER"` 后运行以下三项检查及共用声音检查（注意：`adapt` 模式**不要**把成片与主参考同时间点拼接对照，否则审片时会不自觉把原创结构拉回套壳）：
 
 ```bash
-node <skill_dir>/scripts/qa-motion.mjs --mode adapt --ref /tmp/ref_<slug>.mp4 --render out/final.mp4 --out tmp_frames/qa_motion
-node <skill_dir>/scripts/qa-visual.mjs --mode adapt --render out/final.mp4 --bounds /tmp/ref_bounds/multi_ref_v3_1_bounds.json --out tmp_frames/qa_visual
-node <skill_dir>/scripts/qa-clone.mjs  --mode adapt --ref /tmp/ref_<slug>.mp4 --render out/final.mp4 --out tmp_frames/qa_clone --src src --forbidden "<原片品牌或关键词>"
+node "$SKILL/scripts/qa-motion.mjs" --mode adapt --ref "$REF" --render "$RENDER" --out "$RUN/qa_motion"
+node "$SKILL/scripts/qa-visual.mjs" --mode adapt --render "$RENDER" --bounds "$BOUNDS" --out "$RUN/qa_visual"
+node "$SKILL/scripts/qa-clone.mjs"  --mode adapt --ref "$REF" --render "$RENDER" --out "$RUN/qa_clone" --src "$SRC" --forbidden "<原片品牌或关键词>"
 ```
-*(单参考兜底时，第二条改为 `--mode adapt --ref /tmp/ref_<slug>.mp4 --render out/final.mp4`)*
+*(单参考兜底时，第二条改为 `--mode adapt --ref "$REF" --render "$RENDER"`)*
 
 按 [review-before-ship.md](review-before-ship.md) 的共用声音检查运行 `qa-audio.mjs`，使用当前成片的运动报告。
 
 ### V1 → V2 审片返工要点
-打开 `tmp_frames/qa_visual/render_visual_overview.jpg` 与 `tmp_frames/qa_motion/qa_adapt_seams.jpg` 肉眼检查，至少做一轮针对性修复：
+打开 `"$RUN/qa_visual/render_visual_overview.jpg"` 与 `"$RUN/qa_motion/qa_adapt_seams.jpg"` 肉眼检查，至少做一轮针对性修复：
 
 1. **物理转场是否真实落地**：看 `10fps` 接缝条，如果主要切点退化成了纯“缩放 + 透明度”叠化、叠字残影或中间多帧发灰空白，替换为参考流派对应的物理承接手法（形变、拖拽、色块擦除、遮罩推镜等）。
 2. **开场与落版节奏**：开场 `0.0–0.5s` 应已有清晰入画动态（开场静止半秒会立刻拖垮动效手感）；结尾留出 `≥ 0.8s` 完全定焦锐利的阅读停顿。

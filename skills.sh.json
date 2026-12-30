@@ -1,0 +1,7 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "redirects": {
+    "refvideo-search": "refvideo-director",
+    "refvideo-direct": "refvideo-director"
+  }
+}

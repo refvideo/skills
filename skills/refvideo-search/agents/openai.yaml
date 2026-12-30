@@ -1,4 +1,0 @@
-interface:
-  display_name: "RefVideo Search"
-  short_description: "Find motion references and compare preview frames"
-  default_prompt: "Use $refvideo-search to open my chosen reference or find matches for my brief. If I’ve shared neither, ask what I want to make."

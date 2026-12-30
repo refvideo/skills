@@ -1,50 +1,53 @@
-# RefVideo Skills
+# RefVideo Director
 
-Find a motion reference, see how the first few seconds work, then make a launch video with your own screenshots, footage or copy.
+Find motion references, break down a clip shot by shot, or turn screenshots and recordings into a product launch video. You can stop at previews or go straight to production with a reference you already chose.
 
-| Skill | Example request |
-| --- | --- |
-| [RefVideo Search](skills/refvideo-search/SKILL.md) | “Here are my product screenshots. Compare a few visual directions and explain which one fits best.” |
-| [RefVideo Direct](skills/refvideo-direct/SKILL.md) | “Use that reference and my screenshots to make a 12-second product launch video. Keep the cuts on the beat.” |
+<a href="https://cdn.refvideo.com/home/v1/skill-demo/compare.mp4"><img src="assets/madilinks-comparison.jpg" width="386" alt="Side by side. Madilinks reference on the left and the RefVideo result on the right."></a>
 
-## Install in your project
+[Watch the 6.4-second comparison with sound](https://cdn.refvideo.com/home/v1/skill-demo/compare.mp4) · [Madilinks reference](https://refvideo.com/refs/madilinks-vi-brand-349) · [中文](#中文快速开始)
 
-Run this from the project root with Node.js 22.20+ and choose your agent.
+## Install
+
+Run from your project with Node.js 22.20+ and select your agent.
 
 ```sh
-npx skills add refvideo/skills -p --skill refvideo-search --skill refvideo-direct
+npx skills add refvideo/skills -p --skill refvideo-director
 ```
 
-Keep only the relevant `--skill` option if you need one Skill. Search and Direct each include a client. No separate MCP setup is required.
+The bundled client works without a separate MCP setup. To test a local checkout instead, replace `refvideo/skills` with the absolute path to the directory containing `skills/`. Run the command in a fresh project.
 
-**Upgrading from 5.3.2 or earlier?** Update both Skills to enable the browser callback. Check for local edits and run `npx skills update -p --source refvideo/skills` for project installs, or use `-g` for user installs. See the [manual upgrade guide](https://refvideo.com/install.md) for other installations.
+Describe your task in chat. If your agent doesn’t pick up the Skill automatically, start your message with `$refvideo-director` in Codex or `/refvideo-director` in Claude Code.
 
-## Getting started
+## Try it with your own screens
 
-1. **Use the current chat.** The agent continues with your brief or chosen reference. If you haven’t shared either, it asks what you want to make. You can share a product link, screenshots or a reference video, or ask to explore a few styles.
-2. **Connect in your browser.** Sign in at refvideo.com or confirm the requested access if you’re already signed in. The Skill checks the result and continues the original task. New accounts and eligible existing Free accounts get seven days of Pro automatically, once per account. No card or automatic charges.
-3. **Keep working in the same chat.** If you only asked for references, review the previews and pick a direction. If your host stopped waiting for the browser, ask it to check the connection and resume.
+> Here are two screenshots of my app. Show me three different ways to open a SaaS demo. Compare preview frames and link the references. No rendering yet.
 
-For a remote terminal, use `node scripts/refvideo.mjs connect --device` in the installed Skill folder, privately. Never paste codes or login details into chat. [Connection help](skills/refvideo-search/references/connect.md)
+Once you see a direction you like, continue in the same conversation.
 
-## What runs locally
+> Use the second reference. Make a 12-second demo with my screenshots and cut to the beat.
 
-- Direct can study your own local video offline without an account. It checks motion at 10 fps, analyzes the soundtrack and works with your project's renderer. Use footage and music you have permission to use.
-- Local analysis uses Node.js 18.7+, FFmpeg with `drawtext` and `ebur128`, and ffprobe. Rendering also needs a renderer. Remotion is optional.
-- Online search and cards require a RefVideo account. Free accounts can access Free references. Pro references require active Pro access. MCP cards contain no download credentials. Direct downloads use the local connection, so a separate MCP login alone may require an additional browser confirmation.
-- Both Skills share a private connection in the current OS user's home directory. Access renews during use with a 30-day refresh window. You can disconnect a device from the website's Skill guide.
+Already have a reference? Attach a local video and ask “Where does the first cut land? Show me how the transition lines up with the music.” Local analysis works offline without an account.
+
+## What it uses
+
+- Online search opens RefVideo sign-in in your browser. The same conversation resumes after approval. New accounts and eligible Free accounts receive seven days of Pro once, with no card or automatic charges. Free references remain available to signed-in Free users.
+- The client needs Node.js 18.7+. Video analysis uses FFmpeg with `drawtext` and `ebur128`, plus ffprobe. The agent checks motion at 10 fps, studies timing and renders with your project's tools. Remotion is optional. Use original or licensed visuals and sound.
+- A separate MCP login may require an additional browser approval for downloads. If the host stops waiting, ask it to check the existing connection and resume. [Connection help](skills/refvideo-director/references/connect.md) · [Inspect the Skill](skills/refvideo-director/SKILL.md)
+
+**Upgrading from 5.x?** Install `refvideo-director` once in the same scope as Search or Direct. Your RefVideo connection carries over. Keep local edits and confirm the new Skill works before retiring an old copy. [Installation and upgrade guide](https://refvideo.com/install.md)
 
 ## 中文快速开始
 
-在项目目录运行上面的安装命令，选择 AI 助手。已有需求或选好的参考片，就在原对话接着做。还没有具体需求时，AI 会先问你想做什么视频。可以发产品链接、截图或参考片，也可以先看看几种风格。
+在项目目录运行上面的安装命令。只找参考、只拆镜头、直接做成片都可以。若 AI 没有自动调用，在请求前加上 `$refvideo-director`（Codex）或 `/refvideo-director`（Claude Code）。
 
-下面是一个可选的卡片动效示例。
+> 这是我的网站。先找三种适合的产品宣传片开场，给我看三帧预览和来源链接，先别渲染。
 
-1. 「帮我找一条用纯代码就能做的免费横屏卡片动效，给我看三帧预览，讲讲卡片怎么入场。」
-2. 「按这条参考的节奏和我的截图，做一支 12 秒产品发布片。」
+选好方向后，在同一条对话里继续。
 
-首次在线使用时，在浏览器登录或确认授权，Skill 会自动接着做。新账号注册时、符合条件的免费老账号首次连接时自动获赠 7 天 Pro，无需绑卡，到期不扣费。本地视频分析无需登录。
+> 就用第二条的节奏，拿我的两张截图做一支 12 秒发布片，切点跟着音乐走。
 
-5.3.2 及更早版本请同时更新两个 Skill，以使用浏览器自动回调。
+已有参考视频时直接发文件或 RefVideo 链接。只分析本地视频无需登录。首次在线使用在浏览器授权，原任务会接着进行。新账号和符合条件的免费账号自动获赠一次 7 天 Pro，无需绑卡，到期不扣费。
 
-[Browse RefVideo](https://refvideo.com/) · [安装与升级](https://refvideo.com/install.md) · [Report an issue with a reference](https://refvideo.com/dmca)
+用过 5.x 版 Search 或 Direct 的用户，在原来的安装范围内装一次 Director 即可。已有连接可以复用，旧版目录和本地修改会保留。
+
+[浏览参考库](https://refvideo.com/zh) · [安装与升级](https://refvideo.com/zh/install.md) · [版权反馈](https://refvideo.com/dmca)

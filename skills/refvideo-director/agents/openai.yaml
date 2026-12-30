@@ -1,0 +1,4 @@
+interface:
+  display_name: "RefVideo Director"
+  short_description: "Find video references, break down shots or make a product demo"
+  default_prompt: "Use $refvideo-director to compare three opening shots for my product video. Show the previews and links first."

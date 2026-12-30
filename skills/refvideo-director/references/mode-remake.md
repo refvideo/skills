@@ -27,9 +27,9 @@
 运行运动 + 视觉语法双拆解：
 
 ```bash
-# <skill_dir> 为本副本中 SKILL.md 所在目录
-node <skill_dir>/scripts/inspect-motion.mjs /tmp/ref_<slug>.mp4 --out /tmp/ref_<slug>_inspect
-node <skill_dir>/scripts/qa-visual.mjs --extract /tmp/ref_<slug>.mp4 --out /tmp/ref_<slug>_vis
+# SKILL、REF、RUN 的含义见 SKILL.md，先按实际路径赋值
+node "$SKILL/scripts/inspect-motion.mjs" "$REF" --out "$RUN/ref_inspect"
+node "$SKILL/scripts/qa-visual.mjs" --extract "$REF" --out "$RUN/ref_vis"
 ```
 
 完整查看生成的全部 `10fps` 拼图（`full_10fps_*.jpg` 或 `seams_10fps_*.jpg`）以及 `ref_visual_keyframes.jpg` 与 `visual_grammar.json`。
@@ -37,12 +37,14 @@ node <skill_dir>/scripts/qa-visual.mjs --extract /tmp/ref_<slug>.mp4 --out /tmp/
 
 - **纯 `ffmpeg` 无 Node 兜底**（环境无 Node 时仍保持 `10fps` 拆解）：
   ```bash
-  mkdir -p /tmp/ref_<slug>_inspect
-  for i in 0 1 2 3 4 5; do
+  mkdir -p "$RUN/ref_inspect"
+  duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$REF")
+  count=$(awk -v d="$duration" 'BEGIN{print int(d/2.5)+(d>int(d/2.5)*2.5)}')
+  for ((i=0;i<count;i++)); do
     st=$(awk "BEGIN{printf \"%.1f\", $i*2.5}")
-    ffmpeg -v error -y -ss "$st" -t 2.5 -i /tmp/ref_<slug>.mp4 \
+    ffmpeg -v error -y -ss "$st" -t 2.5 -i "$REF" \
       -vf "fps=10,scale=224:-2:flags=lanczos,drawtext=text='%{eif\\:trunc(round((t+$st)*10)/10)\\:d\\:2}.%{eif\\:mod(round((t+$st)*10),10)\\:d}s':x=4:y=4:fontsize=12:fontcolor=white:box=1:boxcolor=black@0.78:boxborderw=2,tile=5x5:margin=2:padding=2:color=0x111111" \
-      -frames:v 1 -q:v 5 "/tmp/ref_<slug>_inspect/full_10fps_0$((i+1)).jpg"
+      -frames:v 1 -q:v 5 "$RUN/ref_inspect/full_10fps_0$((i+1)).jpg"
   done
   ```
 

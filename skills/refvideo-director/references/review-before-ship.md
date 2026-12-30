@@ -1,17 +1,19 @@
 # Review Before Ship（双模式门禁与 V1 → V2 审片闭环）
 
-渲染出成片（如 `out/final.mp4`）后，不要只凭代码想象效果，也不要只看 `1fps` 抽帧。第一版成片几乎总会暴露构图、对比度或转场细节问题，按当前模式跑完门禁脚本 + 肉眼审拼图 + 至少一轮 V1 → V2 返工，质量会提升一个台阶。
+渲染出成片（如 `"$RENDER"`）后，不要只凭代码想象效果，也不要只看 `1fps` 抽帧。第一版成片几乎总会暴露构图、对比度或转场细节问题，按当前模式跑完门禁脚本 + 肉眼审拼图 + 至少一轮 V1 → V2 返工，质量会提升一个台阶。
 
 ---
 
+先用 ffprobe 核实用户要求的时长、画幅。参考片与成片时长不同，按相对进度复核切点。
+
 ## 两种模式共用的声音检查
 
-先运行下方 A 或 B 中原有的三项检查，再用同一次渲染的 `qa_motion_report.json` 做第四项检查。源文件目录、参考片和输出路径按项目替换。脚本与 `inspect-motion.mjs` 同目录。使用不同工程结构时把 `--src src` 换成实际源码目录。若 `qa-clone` 未扫描到当前语言的源文件，另行核对成片中的文字和品牌。
+先运行下方 A 或 B 中原有的三项检查，再用同一次渲染的 `qa_motion_report.json` 做第四项检查。源文件目录、参考片和输出路径按项目替换。脚本与 `inspect-motion.mjs` 同目录。使用不同工程结构时把 `--src "$SRC"` 换成实际源码目录。若 `qa-clone` 未扫描到当前语言的源文件，另行核对成片中的文字和品牌。
 
 ```bash
-# Remake 使用下方路径。Adapt 改用 tmp_frames/qa_motion/qa_motion_report.json
-node <skill_dir>/scripts/qa-audio.mjs --ref /tmp/ref_<slug>.mp4 --render out/final.mp4 \
-  --motion /tmp/qa_motion/qa_motion_report.json --expect required --out /tmp/qa_audio
+# 使用当前渲染生成的运动报告
+node "$SKILL/scripts/qa-audio.mjs" --ref "$REF" --render "$RENDER" \
+  --motion "$RUN/qa_motion/qa_motion_report.json" --expect required --out "$RUN/qa_audio"
 ```
 
 - 按开工时的声音目标选 `--expect`。计划有声用 `required`，有意静音用 `silent`。未指定且无法判断时用 `auto`，无声会提示复核。不得为了通过检查把缺失的必需配乐改成静音目标。
@@ -24,13 +26,13 @@ node <skill_dir>/scripts/qa-audio.mjs --ref /tmp/ref_<slug>.mp4 --render out/fin
 ### 1. 运行三项客观脚本（纯 Node.js + `ffmpeg`，零 Python）
 
 ```bash
-node <skill_dir>/scripts/qa-motion.mjs --mode remake --ref /tmp/ref_<slug>.mp4 --render out/final.mp4 --out /tmp/qa_motion
-node <skill_dir>/scripts/qa-visual.mjs --mode remake --ref /tmp/ref_<slug>.mp4 --render out/final.mp4 --out /tmp/qa_visual
-node <skill_dir>/scripts/qa-clone.mjs  --mode remake --ref /tmp/ref_<slug>.mp4 --render out/final.mp4 --out /tmp/qa_clone --src src --forbidden "<原片品牌或关键词>"
+node "$SKILL/scripts/qa-motion.mjs" --mode remake --ref "$REF" --render "$RENDER" --out "$RUN/qa_motion"
+node "$SKILL/scripts/qa-visual.mjs" --mode remake --ref "$REF" --render "$RENDER" --out "$RUN/qa_visual"
+node "$SKILL/scripts/qa-clone.mjs"  --mode remake --ref "$REF" --render "$RENDER" --out "$RUN/qa_clone" --src "$SRC" --forbidden "<原片品牌或关键词>"
 ```
 
-- **`qa-motion.mjs --mode remake`**：检查死帧冻结、退化硬切与运动能量；肉眼查看 `/tmp/qa_motion/qa_seam_compare.jpg`。
-- **`qa-visual.mjs --mode remake`**：检查前景填充率、峰值尺度与对比度对齐；肉眼查看 `/tmp/qa_visual/synced_compare_sheet.jpg`（8 时间点 `REF` 上、`OUT` 下同刻对照）。
+- **`qa-motion.mjs --mode remake`**：检查死帧冻结、退化硬切与运动能量；有切点时查看 `$RUN/qa_motion/qa_seam_compare.jpg`。无切点则看连续帧并核对运动报告。
+- **`qa-visual.mjs --mode remake`**：检查前景填充率、峰值尺度与对比度对齐；肉眼查看 `"$RUN/qa_visual/synced_compare_sheet.jpg"`（8 时间点 `REF` 上、`OUT` 下同刻对照）。
 - **`qa-clone.mjs --mode remake`**：仅运行文案与品牌泄漏检查（不卡结构 DTW，因为 remake 本意就是沿用原片镜头结构）。
 
 ### 2. Remake 肉眼审片要点
@@ -49,16 +51,16 @@ node <skill_dir>/scripts/qa-clone.mjs  --mode remake --ref /tmp/ref_<slug>.mp4 -
 ### 1. 运行三项客观脚本
 
 ```bash
-node <skill_dir>/scripts/qa-motion.mjs --mode adapt --ref /tmp/ref_<slug>.mp4 --render out/final.mp4 --out tmp_frames/qa_motion
+node "$SKILL/scripts/qa-motion.mjs" --mode adapt --ref "$REF" --render "$RENDER" --out "$RUN/qa_motion"
 # 3 参考交集（推荐）：
-node <skill_dir>/scripts/qa-visual.mjs --mode adapt --render out/final.mp4 --bounds /tmp/ref_bounds/multi_ref_v3_1_bounds.json --out tmp_frames/qa_visual
+node "$SKILL/scripts/qa-visual.mjs" --mode adapt --render "$RENDER" --bounds "${BOUNDS:?Set BOUNDS to the original multi_ref_v3_1_bounds.json}" --out "$RUN/qa_visual"
 # 单参考 ±25% 兜底：
-# node <skill_dir>/scripts/qa-visual.mjs --mode adapt --ref /tmp/ref_<slug>.mp4 --render out/final.mp4 --out tmp_frames/qa_visual
-node <skill_dir>/scripts/qa-clone.mjs  --mode adapt --ref /tmp/ref_<slug>.mp4 --render out/final.mp4 --out tmp_frames/qa_clone --src src --forbidden "<原片品牌或关键词>"
+# node "$SKILL/scripts/qa-visual.mjs" --mode adapt --ref "$REF" --render "$RENDER" --out "$RUN/qa_visual"
+node "$SKILL/scripts/qa-clone.mjs"  --mode adapt --ref "$REF" --render "$RENDER" --out "$RUN/qa_clone" --src "$SRC" --forbidden "<原片品牌或关键词>"
 ```
 
-- **`qa-motion.mjs --mode adapt`**：对比节奏分布与平滑占比；肉眼查看 `tmp_frames/qa_motion/qa_adapt_seams.jpg`。
-- **`qa-visual.mjs --mode adapt`**：按交集检验同屏元素上限、主文案字高 `≥ 85%` 下限、填充率与主体宽度下限、舞台极性与色度；肉眼查看 `tmp_frames/qa_visual/render_visual_overview.jpg`。
+- **`qa-motion.mjs --mode adapt`**：对比节奏分布与平滑占比；肉眼查看 `"$RUN/qa_motion/qa_adapt_seams.jpg"`。
+- **`qa-visual.mjs --mode adapt`**：按交集检验同屏元素上限、主文案字高 `≥ 85%` 下限、填充率与主体宽度下限、舞台极性与色度；肉眼查看 `"$RUN/qa_visual/render_visual_overview.jpg"`。
 - **`qa-clone.mjs --mode adapt`**：全画幅 + 前景框归一化双 DTW 反套壳 + 文案泄漏检测。
 
 ### 2. Adapt V1 → V2 肉眼审片要点
@@ -74,13 +76,13 @@ node <skill_dir>/scripts/qa-clone.mjs  --mode adapt --ref /tmp/ref_<slug>.mp4 --
 
 若环境无 Node，用 `ffmpeg` 做死帧检测与抽帧拼图审片：
 ```bash
-ffmpeg -hide_banner -i out/final.mp4 -vf "freezedetect=n=-65dB:d=0.45" -f null - 2>&1 | grep freezedetect
-ffmpeg -v error -y -i out/final.mp4 \
+ffmpeg -hide_banner -i "$RENDER" -vf "freezedetect=n=-65dB:d=0.45" -f null - 2>&1 | grep freezedetect
+ffmpeg -v error -y -i "$RENDER" \
   -vf "fps=2,scale=260:-2,drawtext=text='%{pts\\:hms}':x=6:y=6:fontsize=14:fontcolor=white:box=1:boxcolor=black@0.75:boxborderw=2,tile=5x6" \
-  -frames:v 1 /tmp/review_overview.jpg
+  -frames:v 1 "$RUN/review_overview.jpg"
 ```
 
-无 Node 时，用 `ffprobe` 确认音轨，用 `ffmpeg -hide_banner -i out/final.mp4 -map 0:a:0 -af ebur128=peak=true -f null -` 检查有声文件并试听。说明缺少自动节奏分析，不能声称四项脚本已通过。
+无 Node 时，用 `ffprobe` 确认音轨，用 `ffmpeg -hide_banner -i "$RENDER" -map 0:a:0 -af ebur128=peak=true -f null -` 检查有声文件并试听。说明缺少自动节奏分析，不能声称四项脚本已通过。
 
 ## D. 返工闭环与渲染预算上限
 
